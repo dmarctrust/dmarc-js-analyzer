@@ -1,0 +1,300 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>DMARC report analyzer — dmarc-js-analyzer</title>
+  <meta name="description" content="A free, open-source, 100% in-browser DMARC aggregate report analyzer. Drop an .xml, .xml.gz, or .zip RUA report and read it instantly. By DMARCTrust.com.">
+  <link rel="icon" href="data:image/svg+xml,<svg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 100 100%22><text y=%22.9em%22 font-size=%2290%22>📊</text></svg>">
+  <style>
+    :root {
+      --parchment: #FDF9F4;
+      --linen: #f9eee4;
+      --bright-snow: #f6f8f9;
+      --arctic-blue: #E1EBFA;
+      --charcoal: #3f444b;
+      --crayola-blue: #2f77e5;
+      --green: #16a34a;
+      --yellow: #ca8a04;
+      --red: #dc2626;
+      --border: rgba(63, 68, 75, 0.15);
+    }
+
+    * { box-sizing: border-box; }
+
+    body {
+      margin: 0;
+      font-family: "Plus Jakarta Sans", -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+      color: var(--charcoal);
+      background: var(--parchment);
+      line-height: 1.6;
+      -webkit-font-smoothing: antialiased;
+    }
+
+    a { color: var(--crayola-blue); text-decoration: none; }
+    a:hover { text-decoration: underline; }
+
+    .wrap { max-width: 960px; margin: 0 auto; padding: 0 24px; }
+
+    /* Header */
+    header { padding: 28px 0; }
+    header .wrap { display: flex; align-items: center; justify-content: space-between; gap: 16px; flex-wrap: wrap; }
+    .brand { display: flex; align-items: center; gap: 10px; font-weight: 700; font-size: 18px; }
+    .brand .badge {
+      font-size: 11px; font-weight: 600; color: var(--crayola-blue);
+      background: var(--arctic-blue); padding: 2px 8px; border-radius: 999px;
+    }
+    .header-links { display: flex; gap: 20px; align-items: center; font-size: 14px; font-weight: 500; }
+
+    /* Hero */
+    .hero { text-align: center; padding: 24px 0 8px; }
+    .hero h1 { font-size: 40px; font-weight: 700; letter-spacing: -0.02em; margin: 0 0 12px; }
+    .hero p { font-size: 19px; color: rgba(63, 68, 75, 0.8); max-width: 620px; margin: 0 auto; }
+    .hero .privacy {
+      display: inline-flex; align-items: center; gap: 6px; margin-top: 16px;
+      font-size: 13px; font-weight: 600; color: var(--green);
+      background: rgba(22, 163, 74, 0.1); padding: 5px 12px; border-radius: 999px;
+    }
+
+    /* Dropzone */
+    .dropzone {
+      margin: 28px 0 12px;
+      border: 2px dashed var(--border);
+      border-radius: 16px;
+      background: #fff;
+      padding: 44px 24px;
+      text-align: center;
+      cursor: pointer;
+      transition: border-color .15s, background .15s, box-shadow .15s;
+    }
+    .dropzone:hover { border-color: var(--crayola-blue); background: var(--bright-snow); }
+    .dropzone.dragover { border-color: var(--crayola-blue); background: var(--arctic-blue); box-shadow: 0 0 0 4px rgba(47, 119, 229, 0.15); }
+    .dropzone.busy { opacity: .55; pointer-events: none; }
+    .dropzone .icon { font-size: 34px; }
+    .dropzone .title { font-weight: 600; font-size: 17px; margin: 8px 0 4px; }
+    .dropzone .hint { font-size: 14px; color: rgba(63, 68, 75, 0.65); }
+    .dropzone input[type=file] { display: none; }
+
+    .samples { text-align: center; font-size: 14px; color: rgba(63, 68, 75, 0.7); margin-bottom: 8px; }
+    .samples button {
+      font: inherit; font-size: 13px; font-weight: 500;
+      color: var(--charcoal); background: #fff; border: 1px solid var(--border);
+      padding: 5px 12px; margin: 4px; border-radius: 999px; cursor: pointer;
+      transition: background .15s, border-color .15s;
+    }
+    .samples button:hover { background: var(--charcoal); color: #fff; border-color: var(--charcoal); }
+
+    .status { text-align: center; font-size: 13px; color: rgba(63, 68, 75, 0.6); min-height: 20px; }
+    .spinner {
+      display: inline-block; width: 14px; height: 14px; vertical-align: -2px; margin-right: 6px;
+      border: 2px solid var(--border); border-top-color: var(--crayola-blue);
+      border-radius: 50%; animation: spin .7s linear infinite;
+    }
+    @keyframes spin { to { transform: rotate(360deg); } }
+
+    .error {
+      margin: 16px 0; padding: 14px 16px; border-radius: 12px;
+      background: #fef2f2; border-left: 4px solid var(--red); color: #991b1b; font-size: 14px;
+    }
+
+    /* Results */
+    .results { margin: 8px 0 40px; }
+    .hidden { display: none !important; }
+
+    .reset {
+      float: right; font: inherit; font-size: 13px; font-weight: 500;
+      color: var(--charcoal); background: #fff; border: 1px solid var(--border);
+      padding: 6px 14px; border-radius: 999px; cursor: pointer;
+    }
+    .reset:hover { background: var(--bright-snow); }
+
+    .stat-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(160px, 1fr)); gap: 14px; margin: 20px 0; }
+    .card {
+      background: #fff; border: 1px solid var(--border); border-radius: 16px; padding: 18px 20px;
+    }
+    .card .label { font-size: 12px; font-weight: 600; text-transform: uppercase; letter-spacing: .04em; color: rgba(63, 68, 75, 0.55); }
+    .card .value { font-size: 30px; font-weight: 700; margin-top: 4px; }
+
+    .bar { height: 8px; border-radius: 999px; background: rgba(63, 68, 75, 0.12); overflow: hidden; margin-top: 12px; }
+    .bar > span { display: block; height: 100%; border-radius: 999px; transition: width .4s ease; }
+    .bar-green > span { background: var(--green); }
+    .bar-yellow > span { background: var(--yellow); }
+    .bar-red > span { background: var(--red); }
+
+    .pass { color: var(--green); font-weight: 600; }
+    .fail { color: var(--red); font-weight: 600; }
+    .warn { color: var(--yellow); font-weight: 600; }
+
+    .panel { background: #fff; border: 1px solid var(--border); border-radius: 16px; padding: 20px 22px; margin: 14px 0; }
+    .panel h2 { font-size: 16px; font-weight: 700; margin: 0 0 14px; }
+    .kv { display: grid; grid-template-columns: 1fr 1fr; gap: 8px 20px; font-size: 14px; }
+    .kv .row { display: flex; justify-content: space-between; gap: 12px; border-bottom: 1px solid var(--bright-snow); padding: 6px 0; }
+    .kv .row .k { color: rgba(63, 68, 75, 0.6); }
+    .kv .row .v { font-weight: 600; text-align: right; }
+    code { font-family: ui-monospace, SFMono-Regular, Menlo, monospace; font-size: 13px; background: var(--bright-snow); padding: 1px 6px; border-radius: 5px; }
+
+    table { width: 100%; border-collapse: collapse; font-size: 14px; }
+    th { text-align: left; font-size: 12px; text-transform: uppercase; letter-spacing: .04em; color: rgba(63, 68, 75, 0.55); padding: 8px 10px; border-bottom: 1px solid var(--border); }
+    th.num, td.num { text-align: right; }
+    td { padding: 9px 10px; border-bottom: 1px solid var(--bright-snow); }
+    tr:last-child td { border-bottom: 0; }
+    td.ip { font-family: ui-monospace, SFMono-Regular, Menlo, monospace; }
+    .table-scroll { overflow-x: auto; }
+
+    /* CTA bridge to the hosted product */
+    .cta {
+      margin: 22px 0; padding: 20px 24px; border-radius: 16px;
+      background: var(--linen); display: flex; align-items: center; justify-content: space-between; gap: 16px; flex-wrap: wrap;
+    }
+    .cta p { margin: 0; font-weight: 600; }
+    .cta a.button {
+      background: var(--charcoal); color: #fff; padding: 10px 20px; border-radius: 999px; font-weight: 600; font-size: 14px; white-space: nowrap;
+    }
+    .cta a.button:hover { background: #2b2f35; text-decoration: none; }
+
+    footer { border-top: 1px solid var(--border); padding: 28px 0; font-size: 14px; color: rgba(63, 68, 75, 0.7); }
+    footer .wrap { display: flex; justify-content: space-between; gap: 16px; flex-wrap: wrap; }
+  </style>
+
+  <!-- The import map lets src/dmarc_report_parser.js use a bare `import ... from
+       "fflate"` exactly like the bundled DMARCTrust app does, while this static
+       page resolves it to the vendored copy. No build step, no CDN, fully
+       self-hostable. -->
+  <script type="importmap">
+  {
+    "imports": {
+      "fflate": "./src/vendor/fflate.js"
+    }
+  }
+  </script>
+</head>
+<body>
+  <header>
+    <div class="wrap">
+      <div class="brand">
+        DMARC&nbsp;analyzer <span class="badge">open source</span>
+      </div>
+      <nav class="header-links">
+        <a href="https://github.com/flegoff/dmarc-js-analyzer">GitHub</a>
+        <a href="https://www.dmarctrust.com">DMARCTrust.com</a>
+      </nav>
+    </div>
+  </header>
+
+  <main class="wrap">
+    <section class="hero">
+      <h1>Read a DMARC report in your browser</h1>
+      <p>
+        Drop a DMARC aggregate (RUA) report and get an instant, readable summary:
+        pass rate, SPF and DKIM results, policy, and your top sending sources.
+      </p>
+      <div class="privacy">🔒 100% in your browser — your report is never uploaded anywhere</div>
+    </section>
+
+    <div id="dropzone" class="dropzone">
+      <div class="icon">📊</div>
+      <div class="title">Drop your report here, or click to choose a file</div>
+      <div class="hint">Supports <code>.xml</code>, <code>.xml.gz</code>, and <code>.zip</code> · max 10&nbsp;MB</div>
+      <input id="file-input" type="file" accept=".xml,.gz,.zip,application/xml,application/gzip,application/zip">
+    </div>
+
+    <p class="samples">
+      No report handy? Try a sample:
+      <button data-sample="google-all-pass.xml">Healthy domain (p=reject)</button>
+      <button data-sample="microsoft-mixed.xml">Mixed results (p=quarantine)</button>
+      <button data-sample="yahoo-spoofing.xml">Spoofing, unprotected (p=none)</button>
+      <button data-sample="enterprise-rfc9990.xml">Enforced + RFC 9990 tags</button>
+    </p>
+
+    <p id="status" class="status"></p>
+
+    <div id="error" class="error hidden"></div>
+
+    <section id="results" class="results hidden">
+      <button id="reset" class="reset">Analyze another report</button>
+
+      <div class="stat-grid">
+        <div class="card">
+          <div class="label">Messages</div>
+          <div class="value" id="total-messages">—</div>
+        </div>
+        <div class="card">
+          <div class="label">DMARC pass rate</div>
+          <div class="value" id="pass-rate">—</div>
+          <div class="bar" id="pass-rate-bar"><span style="width:0%"></span></div>
+        </div>
+        <div class="card">
+          <div class="label">SPF</div>
+          <div class="value"><span class="pass" id="spf-pass">0</span> <span style="font-size:18px;color:rgba(63,68,75,.4)">/</span> <span class="fail" id="spf-fail">0</span></div>
+        </div>
+        <div class="card">
+          <div class="label">DKIM</div>
+          <div class="value"><span class="pass" id="dkim-pass">0</span> <span style="font-size:18px;color:rgba(63,68,75,.4)">/</span> <span class="fail" id="dkim-fail">0</span></div>
+        </div>
+      </div>
+
+      <div class="panel">
+        <h2>Disposition</h2>
+        <div class="kv">
+          <div class="row"><span class="k">None (delivered)</span><span class="v" id="disp-none">0</span></div>
+          <div class="row"><span class="k">Quarantine</span><span class="v warn" id="disp-quarantine">0</span></div>
+          <div class="row"><span class="k">Reject</span><span class="v fail" id="disp-reject">0</span></div>
+        </div>
+      </div>
+
+      <div class="panel">
+        <h2>Report &amp; published policy</h2>
+        <div class="kv">
+          <div class="row"><span class="k">Reporter</span><span class="v" id="reporter-org">—</span></div>
+          <div class="row"><span class="k">Reported domain</span><span class="v" id="reported-domain">—</span></div>
+          <div class="row"><span class="k">Period</span><span class="v" id="report-period">—</span></div>
+          <div class="row"><span class="k">Policy (p)</span><span class="v" id="policy-p">—</span></div>
+          <div class="row"><span class="k">Subdomain policy (sp)</span><span class="v" id="policy-sp">—</span></div>
+          <div class="row" id="policy-np-row"><span class="k">No-record subdomains (np)</span><span class="v" id="policy-np">—</span></div>
+          <div class="row" id="policy-pct-row"><span class="k">Sampling (pct)</span><span class="v" id="policy-pct">—</span></div>
+          <div class="row"><span class="k">DKIM alignment (adkim)</span><span class="v" id="policy-adkim">—</span></div>
+          <div class="row"><span class="k">SPF alignment (aspf)</span><span class="v" id="policy-aspf">—</span></div>
+          <div class="row" id="policy-testing-row"><span class="k">Testing mode (t)</span><span class="v" id="policy-testing">—</span></div>
+          <div class="row" id="policy-discovery-row"><span class="k">Discovery method</span><span class="v" id="policy-discovery">—</span></div>
+        </div>
+      </div>
+
+      <div class="panel">
+        <h2>Top sending sources</h2>
+        <div class="table-scroll">
+          <table>
+            <thead>
+              <tr>
+                <th>Source IP</th>
+                <th class="num">Volume</th>
+                <th class="num">Pass</th>
+                <th class="num">Fail</th>
+                <th class="num">Aligned by</th>
+              </tr>
+            </thead>
+            <tbody id="top-sources"></tbody>
+          </table>
+        </div>
+      </div>
+
+      <div class="cta">
+        <p id="cta-headline">Want every report for this domain analyzed automatically?</p>
+        <a class="button" id="cta-link" href="https://www.dmarctrust.com/dmarc-report-analyzer">Try DMARCTrust free</a>
+      </div>
+    </section>
+  </main>
+
+  <footer>
+    <div class="wrap">
+      <div>
+        Built and maintained by <a href="https://www.dmarctrust.com">Florian Le Goff · DMARCTrust.com</a>.
+        The same parser powers the
+        <a href="https://www.dmarctrust.com/dmarc-report-analyzer">free DMARC report analyzer</a>.
+      </div>
+      <div>MIT licensed · <a href="https://github.com/flegoff/dmarc-js-analyzer">Source &amp; docs</a></div>
+    </div>
+  </footer>
+
+  <script type="module" src="./src/demo.js"></script>
+</body>
+</html>

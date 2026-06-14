@@ -1,0 +1,72 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!--
+  Forged sample DMARC aggregate report for dmarc-js-analyzer.
+  Scenario: a domain still at p=none (monitoring only). A spoofing source is
+  failing both checks but is NOT being blocked, because the policy is none.
+  This is the classic "you are not protected yet" picture. Synthetic test data.
+-->
+<feedback>
+  <version>1.0</version>
+  <report_metadata>
+    <org_name>Yahoo</org_name>
+    <email>dmarchelp@yahooinc.com</email>
+    <report_id>1591234567.123456</report_id>
+    <date_range>
+      <begin>1717200000</begin>
+      <end>1717286400</end>
+    </date_range>
+  </report_metadata>
+  <policy_published>
+    <domain>example.com</domain>
+    <adkim>r</adkim>
+    <aspf>r</aspf>
+    <p>none</p>
+    <sp>none</sp>
+    <pct>100</pct>
+  </policy_published>
+  <record>
+    <row>
+      <source_ip>203.0.113.99</source_ip>
+      <count>60</count>
+      <policy_evaluated>
+        <disposition>none</disposition>
+        <dkim>fail</dkim>
+        <spf>fail</spf>
+      </policy_evaluated>
+    </row>
+    <identifiers>
+      <header_from>example.com</header_from>
+    </identifiers>
+    <auth_results>
+      <spf>
+        <domain>bulk.spammer.example</domain>
+        <result>fail</result>
+      </spf>
+    </auth_results>
+  </record>
+  <record>
+    <row>
+      <source_ip>198.51.100.23</source_ip>
+      <count>40</count>
+      <policy_evaluated>
+        <disposition>none</disposition>
+        <dkim>pass</dkim>
+        <spf>pass</spf>
+      </policy_evaluated>
+    </row>
+    <identifiers>
+      <header_from>example.com</header_from>
+    </identifiers>
+    <auth_results>
+      <dkim>
+        <domain>example.com</domain>
+        <result>pass</result>
+        <selector>esp</selector>
+      </dkim>
+      <spf>
+        <domain>example.com</domain>
+        <result>pass</result>
+      </spf>
+    </auth_results>
+  </record>
+</feedback>

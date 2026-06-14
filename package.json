@@ -1,0 +1,39 @@
+{
+  "name": "dmarc-js-analyzer",
+  "version": "1.0.0",
+  "description": "In-browser DMARC aggregate (RUA) report parser and analyzer. The open-source engine behind the free analyzer at DMARCTrust.com.",
+  "type": "module",
+  "main": "src/dmarc_report_parser.js",
+  "exports": {
+    ".": "./src/dmarc_report_parser.js"
+  },
+  "files": [
+    "src/dmarc_report_parser.js",
+    "src/vendor/fflate.js"
+  ],
+  "scripts": {
+    "test": "node --test"
+  },
+  "keywords": [
+    "dmarc",
+    "rua",
+    "aggregate-report",
+    "email-authentication",
+    "spf",
+    "dkim",
+    "deliverability"
+  ],
+  "author": "Florian Le Goff (https://www.dmarctrust.com)",
+  "license": "MIT",
+  "homepage": "https://www.dmarctrust.com/dmarc-report-analyzer",
+  "repository": {
+    "type": "git",
+    "url": "https://github.com/flegoff/dmarc-js-analyzer"
+  },
+  "dependencies": {
+    "fflate": "0.8.2"
+  },
+  "devDependencies": {
+    "jsdom": "^24.0.0"
+  }
+}
