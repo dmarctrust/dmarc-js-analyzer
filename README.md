@@ -10,7 +10,7 @@ Built and maintained by **Florian Le Goff** ([DMARCTrust.com](https://www.dmarct
 
 ## Try it
 
-- **Hosted demo:** open `index.html` from this repo on any static host. If you publish this repo with GitHub Pages, the demo is live at `https://<your-user>.github.io/dmarc-js-analyzer/`.
+- **Hosted demo:** open `index.html` from this repo on any static host. With GitHub Pages enabled on this repo, the demo is live at `https://dmarctrust.github.io/dmarc-js-analyzer/`.
 - **Locally:** serve the folder (see [Run the demo locally](#run-the-demo-locally)) and open it in any modern browser.
 
 The demo ships with four forged sample reports so you can click around without finding a real report first.

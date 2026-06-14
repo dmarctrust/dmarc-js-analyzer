@@ -28,7 +28,7 @@
   "homepage": "https://www.dmarctrust.com/dmarc-report-analyzer",
   "repository": {
     "type": "git",
-    "url": "https://github.com/flegoff/dmarc-js-analyzer"
+    "url": "https://github.com/dmarctrust/dmarc-js-analyzer"
   },
   "dependencies": {
     "fflate": "0.8.2"
