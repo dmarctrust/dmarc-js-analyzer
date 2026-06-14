@@ -4,13 +4,15 @@ A tiny, dependency-light DMARC aggregate (RUA) report parser and analyzer that r
 
 No server. No upload. The report never leaves the visitor's machine.
 
+**▶ Live demo: [dmarctrust.github.io/dmarc-js-analyzer](https://dmarctrust.github.io/dmarc-js-analyzer/)**
+
 This is the same parser that powers the free [DMARC report analyzer](https://www.dmarctrust.com/dmarc-report-analyzer) at **[DMARCTrust.com](https://www.dmarctrust.com)**, extracted and open-sourced so you can run it on your own infrastructure, learn from it, or build on it.
 
 Built and maintained by **Florian Le Goff** ([DMARCTrust.com](https://www.dmarctrust.com)).
 
 ## Try it
 
-- **Hosted demo:** open `index.html` from this repo on any static host. With GitHub Pages enabled on this repo, the demo is live at `https://dmarctrust.github.io/dmarc-js-analyzer/`.
+- **Hosted demo:** [dmarctrust.github.io/dmarc-js-analyzer](https://dmarctrust.github.io/dmarc-js-analyzer/) (GitHub Pages). Or open `index.html` on any static host.
 - **Locally:** serve the folder (see [Run the demo locally](#run-the-demo-locally)) and open it in any modern browser.
 
 The demo ships with four forged sample reports so you can click around without finding a real report first.
